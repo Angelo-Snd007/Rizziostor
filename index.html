@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rizzio — Talk with confidence</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #100d16; --panel: #1b1723; --text: #f7f1fa;
+      --muted: #b7aabc; --pink: #ff77a8; --purple: #b99aff;
+      --line: #393044; --green: #a4e7c1;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0; background: radial-gradient(ellipse at 75% -15%, #42253f, transparent 42%), var(--bg);
+      color: var(--text); font: 16px/1.5 system-ui, sans-serif;
+    }
+    main { max-width: 980px; margin: auto; padding: 28px 20px 60px }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:40px }
+    .brand { font-size:1.3rem; font-weight:850 }.brand span,.eyebrow { color:var(--pink) }
+    .badge { border:1px solid var(--line); border-radius:99px; padding:6px 11px; color:var(--muted); font-size:.8rem }
+    .hero { max-width:680px; margin-bottom:28px }
+    .eyebrow { font-weight:750; text-transform:uppercase; letter-spacing:.13em; font-size:.75rem }
+    h1 { font-size:clamp(2.2rem,7vw,4.4rem); line-height:1.02; letter-spacing:-.055em; margin:10px 0 14px }
+    .hero p,.sub,.note { color:var(--muted) }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px }
+    .card { background:linear-gradient(145deg,#211c2b,#191520); border:1px solid var(--line); border-radius:20px; padding:22px }
+    .card h2 { font-size:1.08rem; margin:0 0 5px }
+    .sub { font-size:.9rem; margin:0 0 18px }
+    .full { grid-column:1/-1 }
+    label { display:block; font-weight:650; font-size:.9rem; margin:15px 0 7px }
+    select,textarea {
+      width:100%; border:1px solid var(--line); border-radius:12px;
+      background:#100d16; color:var(--text); padding:12px 13px; font:inherit;
+    }
+    textarea { resize:vertical; min-height:110px }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+    button { cursor:pointer }
+    .btn { border:0; border-radius:12px; background:linear-gradient(100deg,var(--pink),#c391ff); color:#201324; font-weight:800; padding:13px 18px; margin-top:16px }
+    .secondary { margin:0; background:#30283b; color:var(--text); border:1px solid var(--line); padding:9px 13px }
+    .reply { background:#120f18; border:1px solid var(--line); border-radius:14px; padding:15px; margin-top:12px }
+    .reply small { display:block; color:var(--purple); font-weight:750; text-transform:uppercase; letter-spacing:.08em; font-size:.7rem; margin-bottom:7px }
+    .reply p { margin:0 0 11px }
+    .upload { border:1px dashed #665574; border-radius:14px; padding:16px; background:#100d1680 }
+    .privacy { color:var(--green); font-size:.82rem; margin-top:9px }
+    .warning { border-left:3px solid var(--pink); padding:10px 13px; background:#ff77a80c; border-radius:0 9px 9px 0; font-size:.86rem; margin-top:16px }
+    .status { color:var(--muted); font-size:.84rem; margin-top:9px; min-height:1.25em }
+    footer { color:var(--muted); font-size:.8rem; text-align:center; margin-top:26px }
+    @media(max-width:700px) {
+      .grid,.row { grid-template-columns:1fr }
+      .full { grid-column:auto }
+      .card { padding:18px }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">rizzio<span>.</span></div>
+    <div class="badge">A little help, still your voice</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Confidence, not tricks</div>
+    <h1>Find the words.<br>Keep it genuine.</h1>
+    <p>Get playful openers, thoughtful replies, and a graceful way through awkward moments. Be yourself, respect their answer, and make room for a real conversation.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>What’s the situation?</h2>
+      <p class="sub">Pick a moment and tone. Add context if you want.</p>
+
+      <div class="row">
+        <div>
+          <label for="moment">Moment</label>
+          <select id="moment">
+            <option value="opener">Starting a conversation</option>
+            <option value="flirt">A playful, flirty reply</option>
+            <option value="continue">Keep the conversation going</option>
+            <option value="awkward">Recover from an awkward moment</option>
+            <option value="date">Ask them out</option>
+            <option value="kind">They seem unsure or not interested</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">Tone</label>
+          <select id="tone">
+            <option value="warm">Warm and natural</option>
+            <option value="playful">Playful</option>
+            <option value="confident">Confident</option>
+            <option value="sweet">Sweet</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="context">Context (optional)</label>
+      <textarea id="context" placeholder="What are you talking about? Keep personal details out."></textarea>
+      <button class="btn" id="generate">Give me ideas ✨</button>
+    </section>
+
+    <section class="card">
+      <h2>Read a screenshot</h2>
+      <p class="sub">Extract text from a screenshot in your browser and use it as context.</p>
+      <div class="upload">
+        <label for="image">Select an image</label>
+        <input id="image" type="file" accept="image/*">
+        <div class="privacy">🔒 The image is processed in your browser. Avoid private or intimate images.</div>
+        <div class="status" id="ocr-status" aria-live="polite"></div>
+      </div>
+      <div class="warning">OCR can make mistakes. Check the extracted text. This page does not send messages for you.</div>
+    </section>
+
+    <section class="card full">
+      <h2>Your conversation ideas</h2>
+      <p class="sub">Use these as inspiration, not a script. Edit them until they sound like you.</p>
+      <div id="results" class="reply"><p class="note">Choose a situation, then tap “Give me ideas.”</p></div>
+    </section>
+  </div>
+
+  <footer>Rizzio’s suggestions are examples generated in this page, not by an AI service.</footer>
+</main>
+
+<script>
+const ideas = {
+  opener: {
+    warm: ["Hey, you seem easy to talk to. How’s your day going?", "What’s been the best part of your week?"],
+    playful: ["Quick question: what’s your most harmless hot take?", "What are you into lately?"],
+    confident: ["Hi, I’m glad I came over to introduce myself. What’s your name?", "I like your style. How’s your evening going?"],
+    sweet: ["You have a really welcoming smile. I thought I’d come say hello.", "Hi! You seem lovely, and I wanted to meet you."]
+  },
+  flirt: {
+    warm: ["I’m enjoying talking with you. You make this pretty easy.", "That’s a good answer—and you’re kind of charming, too."],
+    playful: ["You’re making it difficult to come up with a cool reply 😄", "I was going to play it casual, but you’re fun to talk to."],
+    confident: ["I like your vibe. I’d like to get to know you more.", "You’re charming. I’m glad we started talking."],
+    sweet: ["Talking with you just made my day a little better.", "You have a lovely way of seeing things."]
+  },
+  continue: {
+    warm: ["How did you get into that?", "What’s something you’re looking forward to this week?"],
+    playful: ["Are you a “plan everything” person or a “see what happens” person?", "What’s the story behind that?"],
+    confident: ["Tell me more about that—I’m genuinely interested.", "What do you enjoy most about it?"],
+    sweet: ["I like hearing you talk about things you enjoy. What else do you love doing?", "How did that become important to you?"]
+  },
+  awkward: {
+    warm: ["I think I made that more awkward than I meant to 😅 Let me try again—how’s your day?", "That came out clumsy. I meant to say I’m enjoying talking with you."],
+    playful: ["That sentence took a wrong turn 😄 Reset: what’s your ideal weekend?", "I’m blaming the nerves. Coffee or tea?"],
+    confident: ["That didn’t come out quite right—sorry. Let me try again.", "Let me say that better. I’m enjoying your company."],
+    sweet: ["Sorry, that sounded awkward. I’m a little nervous, but glad I said hi.", "Let’s reset—what’s something that always makes you smile?"]
+  },
+  date: {
+    warm: ["I’ve enjoyed talking with you. Would you be up for coffee sometime?", "Would you like to continue this conversation over a walk or coffee?"],
+    playful: ["Want to test our conversation skills over coffee sometime?", "I have a feeling we’d have fun at a café. Want to find out?"],
+    confident: ["I’d like to take you out. Are you free for coffee this week?", "Would you like to go on a date?"],
+    sweet: ["I’ve really liked meeting you. Would you be comfortable going out sometime?", "No pressure, but I’d love to spend more time with you."]
+  },
+  kind: {
+    warm: ["No worries at all. Thanks for being honest—take care!", "Thanks for telling me. I respect that, and hope you have a good day."],
+    playful: ["All good—thanks for being straight with me. Have a great week!", "No worries. I’ll let you enjoy your day—take care!"],
+    confident: ["Thanks for being clear. I respect that. Have a good one.", "Understood. I appreciate your honesty—take care."],
+    sweet: ["That’s completely okay. Thanks for letting me know, and I wish you the best.", "No pressure at all. I’m glad you told me how you feel."]
+  }
+};
+
+document.getElementById("generate").addEventListener("click", () => {
+  const moment = document.getElementById("moment").value;
+  const tone = document.getElementById("tone").value;
+  const context = document.getElementById("context").value.trim();
+  let replies = [...ideas[moment][tone]];
+
+  if (context) {
+    const topic = context.split(/[.!?\\n]/).find(line => line.trim())?.trim();
+    if (topic) {
+      const shortTopic = topic.length > 80 ? topic.slice(0, 77) + "…" : topic;
+      replies.unshift(`You mentioned “${shortTopic}”—what got you interested in that?`);
+    }
+  }
+
+  const results = document.getElementById("results");
+  results.replaceChildren();
+
+  replies.slice(0, 2).forEach((text, index) => {
+    const card = document.createElement("article");
+    card.className = "reply";
+
+    const label = document.createElement("small");
+    label.textContent = `Idea ${index + 1}`;
+
+    const message = document.createElement("p");
+    message.textContent = text;
+
+    const copy = document.createElement("button");
+    copy.className = "btn secondary";
+    copy.textContent = "Copy";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = "Copied!";
+        setTimeout(() => copy.textContent = "Copy", 1200);
+      } catch {
+        copy.textContent = "Copy not available";
+      }
+    });
+
+    card.append(label, message, copy);
+    results.append(card);
+  });
+});
+
+document.getElementById("image").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const status = document.getElementById("ocr-status");
+  if (!window.Tesseract) {
+    status.textContent = "Screenshot reading needs an internet connection to load its OCR library.";
+    return;
+  }
+
+  status.textContent = "Reading screenshot text in your browser…";
+  try {
+    const result = await Tesseract.recognize(file, "eng");
+    const text = result.data.text.trim();
+
+    if (!text) {
+      status.textContent = "No readable text found. Try a clearer screenshot.";
+      return;
+    }
+
+    const context = document.getElementById("context");
+    context.value = [context.value.trim(), text].filter(Boolean).join("\n");
+    status.textContent = "Text added to Context. Check it for mistakes, then generate ideas.";
+  } catch {
+    status.textContent = "Could not read that image. Try another screenshot.";
+  }
+});
+</script>
+</body>
+  </html>
